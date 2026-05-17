@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caesar Cipher</title>
+</head>
+
+<style>
+/* Global Layout */
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    margin: 0;
+    padding: 20px;
+    gap: 20px;
+}
+
+/* Heading */
+h1 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+/* Fieldset Styling */
+fieldset {
+    width: 90%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+}
+
+/* Legend */
+legend {
+    font-weight: bold;
+    padding: 0 10px;
+}
+
+/* Inputs */
+input {
+    height: 40px;
+    width: 100%;
+    max-width: 300px;
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #4a90e2;
+}
+
+/* Buttons */
+input[type="button"] {
+    width: 150px;
+    cursor: pointer;
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+    transition: 0.3s;
+}
+
+input[type="button"]:hover {
+    background-color: #357abd;
+}
+
+/* Textareas */
+textarea {
+    width: 100%;
+    max-width: 600px;
+    height: 100px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    resize: none;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background-color: #f0f0f0;
+    font-weight: bold;
+}
+
+/* Process container */
+#encryption_process,
+#decryption_process {
+    overflow-x: auto;
+    width: 100%;
+}
+
+/* Footer link */
+span {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+a {
+    color: #4a90e2;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+</style>
+
+<body>
+    <div>
+        <h1>Caesar Cipher</h1>
+    </div>
+    <fieldset>
+        <legend>Encryption</legend>
+        <input type="text" id="en_plaintext" placeholder="Encryption Message - Plain Text">
+        <input type="number" id="en_key" placeholder="Key (K)" min="0" max="26">
+        <input type="button" id="en_btn" value="Encrypt">
+        <div id="encryption_process">
+        </div>
+        <textarea placeholder="Encrypted Message" id="enc_val"></textarea>
+    </fieldset>
+    <fieldset>
+        <legend>Decryption</legend>
+        <div>
+            <input type="text" id="de_plaintext" placeholder="Encrypted Message (CipherText)">
+            <input type="number" id="de_key" placeholder="Key (K)" min="0" max="26">
+        </div>
+
+        <input type="button" id="de_btn" value="Decrypt">
+        <div id="decryption_process"></div>
+        <textarea placeholder="Decrypted Message" id="de_val"></textarea>
+    </fieldset>
+    <span>Built by <a target="_blank" href="http://www.alenpariyar.com.np">Alen Pariyar</a></span>
+</body>
+<script>
+    let en_plaintext = document.getElementById("en_plaintext");
+    let en_key = document.getElementById("en_key");
+    let en_btn = document.getElementById("en_btn");
+    let enc_val = document.getElementById("enc_val");
+    let encryption_process = document.getElementById("encryption_process");
+
+    let de_plaintext = document.getElementById("de_plaintext");
+    let de_key = document.getElementById("de_key");
+    let de_btn = document.getElementById("de_btn");
+    let de_val = document.getElementById("de_val");
+    let decryption_process = document.getElementById("decryption_process");
+
+    en_btn.addEventListener("click", () => {
+        let table = "";
+        const en_message = en_plaintext.value.toUpperCase();
+
+        if (!isValid(en_message)) {
+            alert("Only Alphabet and Space Allowed");
+            return;
+        }
+
+        const key = +en_key.value;
+
+        if (!isKeyValid(key)) {
+            alert("Key must be in range [0,26]");
+            return;
+        }
+
+        let char_codes = [];
+
+        table += `<span>Process:</span>
+            <table border="1" cellpadding="5">
+                <tr>
+                    <th>Plaintext</th>
+                    <th>Position</th>
+                    <th>(P+K)</th>
+                    <th>(P+K)%26</th>
+                    <th>Encrypted Character</th>
+                </tr>
+        `;
+
+        for (let i = 0; i < en_message.length; i++) {
+
+            let ch = en_message[i];
+
+            if (ch === " ") {
+
+                char_codes.push(null);
+
+                table += `
+                
+                    <tr>
+                        <td>SPACE</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>SPACE</td>
+                    </tr>
+                `;
+
+            } else {
+
+                let position = ((en_message.charCodeAt(i) - 65) + key) % 26;
+
+                char_codes.push(position);
+
+                let encryptedChar = String.fromCharCode(position + 65);
+
+                table += `
+                    <tr>
+                        <td>${ch}</td>
+                        <td>${(en_message.charCodeAt(i) - 65)}</td>
+                        <td>${(en_message.charCodeAt(i) - 65) + key}</td>
+                        <td>${((en_message.charCodeAt(i) - 65) + key) % 26}</td>
+                        <td>${encryptedChar}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        table += `</table>`;
+        encryption_process.innerHTML = table;
+
+        const encrypted_message = char_codes.map((item) =>
+            item == null
+                ? " "
+                : String.fromCharCode(item + 65)
+        ).join("");
+
+        enc_val.value = encrypted_message;
+    });
+
+
+
+
+    de_btn.addEventListener("click", () => {
+
+        const de_message = de_plaintext.value.toUpperCase();
+        let table = "";
+        if (!isValid(de_message)) {
+            alert("Only Alphabet and Space Allowed");
+            return;
+        }
+
+        const key = +de_key.value;
+
+        if (!isKeyValid(key)) {
+            alert("Key must be in range [0,26]");
+            return;
+        }
+
+        let char_codes = [];
+
+        table = `<span>Process:</span>
+            <table border="1" cellpadding="5">
+                <tr>
+                    <th>Ciphertext</th>
+                    <th>Position</th>
+                    <th>(C-K)</th>
+                    <th>(P-K)%26</th>
+                    <th>Decrypted Character</th>
+                </tr>
+        `;
+
+        for (let i = 0; i < de_message.length; i++) {
+
+            let ch = de_message[i];
+
+            // SPACE
+            if (ch === " ") {
+
+                char_codes.push(null);
+
+                table += `
+                    <tr>
+                        <td>SPACE</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>SPACE</td>
+                    </tr>
+                `;
+
+            } else {
+
+                let position = (((de_message.charCodeAt(i) - 65) - key + 26) % 26);
+
+                char_codes.push(position);
+
+                let decryptedChar = String.fromCharCode(position + 65);
+
+                table += `
+                    <tr>
+                        <td>${ch}</td>
+                        <td>${(de_message.charCodeAt(i) - 65)}</td>
+                        <td>${((de_message.charCodeAt(i) - 65) - key)}</td>
+                        <td>${((de_message.charCodeAt(i) - 65) - key + 26) % 26}</td>
+                        <td>${decryptedChar}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        table += `</table>`;
+
+        decryption_process.innerHTML = table;
+
+        const decrypted_message = char_codes.map((item) =>
+            item == null
+                ? " "
+                : String.fromCharCode(item + 65)
+        ).join("");
+
+        de_val.value = decrypted_message;
+    });
+
+
+
+
+    function isValid(text) {
+        return /^[A-Za-z ]+$/.test(text);
+    }
+
+    function isKeyValid(num) {
+        return num >= 0 && num <= 26;
+    }
+
+</script>
+
+</html>
